@@ -1,9 +1,9 @@
 ---
 repos:
-- repo: https://github.com/pre-commit/pre-commit-hooks
-  rev: v6.0.0
+- repo: builtin
   hooks:
   - id: check-case-conflict
+  - id: check-added-large-files
   - id: check-merge-conflict
   - id: check-json
   - id: check-symlinks
@@ -29,17 +29,32 @@ repos:
     args: [--verbose]
   - id: check-renovate
     args: [--verbose]
-- repo: https://github.com/backplane/pre-commit-rust-hooks
-  rev: v1.2.1
-  hooks:
-  - id: fmt
-  - id: check
-  - id: clippy
 - repo: https://github.com/ComPWA/taplo-pre-commit
   rev: v0.9.3
   hooks:
   - id: taplo-format
-- repo: https://github.com/EmbarkStudios/cargo-deny
-  rev: 0.20.2
+- repo: local
   hooks:
+  - id: cargo-fmt
+    name: cargo fmt
+    language: system
+    entry: cargo fmt
+    pass_filenames: false
+  - id: cargo-check
+    name: cargo check
+    language: system
+    entry: cargo check
+    pass_filenames: false
+  - id: cargo-clippy
+    name: cargo clippy
+    language: system
+    entry: cargo clippy
+    pass_filenames: false
   - id: cargo-deny
+    name: cargo deny
+    language: rust
+    entry: cargo-deny check
+    additional_dependencies:
+    - cli:cargo-deny:0.20.2
+    pass_filenames: false
+    always_run: true

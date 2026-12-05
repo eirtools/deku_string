@@ -24,6 +24,7 @@ env:
   RUST_BACKTRACE: 1
   CARGO_NET_RETRY: 10
   BINSTALL_DISABLE_TELEMETRY: true
+  PREK_USE_CARGO_BINSTALL: true
 
 permissions: {}
 jobs:
@@ -33,18 +34,9 @@ jobs:
     name: Pre-commit checks
     runs-on: ubuntu-latest
     steps:
+    - name: Install cargo-binstall
+      uses: cargo-bins/cargo-binstall@v1.29.0
     - uses: actions/checkout@v7
-    - uses: actions/setup-python@v7
+    - uses: j178/prek-action@v3.1.2
       with:
-        python-version: '3.15'
-        cache: pip
-    - name: Install dependencies
-      run: |
-        pip install -U pip setuptools wheel
-        pip install -r .github/requirements.txt
-    - uses: actions/cache@v6
-      with:
-        path: ~/.cache/pre-commit/
-        key: pre-commit-4|${{ env.pythonLocation }}|${{ hashFiles('.pre-commit-config.yaml') }}
-    - name: Run pre-commit hooks
-      run: pre-commit run --all-files --show-diff-on-failure
+        show-verbose-logs: false
