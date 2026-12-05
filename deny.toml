@@ -27,6 +27,10 @@ multiple-versions = "deny"
 wildcards = "deny"
 allow-wildcard-paths = true
 workspace-default-features = "allow"
+skip = [
+    { name = "syn", version = "2" },
+    { name = "syn", version = "3" },
+]
 
 [sources]
 unknown-git = "deny"
