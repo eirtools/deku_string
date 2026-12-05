@@ -62,7 +62,9 @@ where
 
         #[cfg(not(feature = "descriptive-errors"))]
         {
-            return Err(DekuError::Assertion("Encoded data length cannot exceeded"));
+            return Err(DekuError::Assertion(
+                "Encoded data length cannot exceed limit",
+            ));
         }
     }
 
@@ -104,7 +106,7 @@ where
         #[cfg(not(feature = "descriptive-errors"))]
         {
             return Err(DekuError::Assertion(
-                "Encoded data length cannot be exceeded",
+                "Encoded data length cannot be exceed limit",
             ));
         }
     }

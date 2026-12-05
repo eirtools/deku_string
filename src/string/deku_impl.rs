@@ -6,7 +6,7 @@ use alloc::vec::Vec;
 use deku::ctx::{Endian, Limit};
 use deku::reader::Reader;
 use deku::writer::Writer;
-use deku::{DekuError, DekuReader, DekuWriter, no_std_io};
+use deku::{DekuError, DekuReader, DekuWriter, deku_error, no_std_io};
 
 use crate::common::deku_impl::write_data_fixed_length;
 use crate::{
@@ -95,13 +95,13 @@ impl StringDeku {
 fn convert_utf_8(buf: &[u8]) -> Result<String, DekuError> {
     #[allow(clippy::map_err_ignore, reason = "Deku doesn't support custom errors")]
     String::from_utf8(buf.to_vec())
-        .map_err(|_| DekuError::Parse("Invalid UTF-8".into()))
+        .map_err(|_| deku_error!(DekuError::Parse, "Invalid UTF-8"))
 }
 
 /// Convert UTF-16 data (native endian) to string.
 fn convert_utf_16(buf: &[u16]) -> Result<String, DekuError> {
     #[allow(clippy::map_err_ignore, reason = "Deku doesn't support custom errors")]
-    String::from_utf16(buf).map_err(|_| DekuError::Parse("Invalid UTF-16".into()))
+    String::from_utf16(buf).map_err(|_| deku_error!(DekuError::Parse, "Invalid UTF-16"))
 }
 
 /// Convert UTF-32 data (native endian) to string.
@@ -110,7 +110,7 @@ fn convert_utf_32(buf: &[u32]) -> Result<String, DekuError> {
     let mut result: Vec<char> = vec![];
     buf.iter().try_fold((), |(), value| {
         let Some(ch) = char::from_u32(*value) else {
-            return Err(DekuError::Parse("Invalid UTF-32".into()));
+            return Err(deku_error!(DekuError::Parse, "Invalid UTF-32"));
         };
         result.push(ch);
         Ok(())
@@ -275,15 +275,17 @@ where
         NullRequirement::Accepted => {}
         NullRequirement::Required => {
             if first_null == buf.len() {
-                return Err(DekuError::Assertion(
-                    "Null must be present in the buffer".into(),
+                return Err(deku_error!(
+                    DekuError::Assertion,
+                    "Null must be present in the buffer"
                 ));
             }
         }
         NullRequirement::Rejected => {
             if first_null != buf.len() {
-                return Err(DekuError::Assertion(
-                    "Null must be present in the buffer".into(),
+                return Err(deku_error!(
+                    DekuError::Assertion,
+                    "Null must be present in the buffer"
                 ));
             }
         }
@@ -309,8 +311,9 @@ where
 
     let first_null: usize = buf.iter().position(|x| *x == zero).unwrap_or(buf.len());
     if first_null != buf.len() {
-        return Err(DekuError::Assertion(
-            "Null MUST NOT be present in the binary representation".into(),
+        return Err(deku_error!(
+            DekuError::Assertion,
+            "Null MUST NOT be present in the binary representation"
         ));
     }
 
@@ -329,10 +332,10 @@ where
             allow_no_null,
         } => {
             if !allow_no_null && first_null == size {
-                return Err(DekuError::Assertion(
+                return Err(deku_error!(
+                    DekuError::Assertion,
                     "String fills whole output buffer, while Null character must be \
                      written"
-                        .into(),
                 ));
             }
 

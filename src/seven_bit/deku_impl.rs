@@ -15,7 +15,7 @@ macro_rules! int7bit_deku_shim_implementation {
             use deku::ctx::Order;
             use deku::reader::Reader;
             use deku::writer::Writer;
-            use deku::{DekuError, DekuReader, DekuWriter, no_std_io};
+            use deku::{DekuError, DekuReader, DekuWriter, deku_error, no_std_io};
 
             use crate::InternalValue as _;
 
@@ -61,7 +61,10 @@ macro_rules! int7bit_deku_shim_implementation {
                     let rest_max_value = 1 << bits_rest;
 
                     if buf[0] >= rest_max_value {
-                        return Err(DekuError::Assertion("Integer overflow".into()));
+                        return Err(deku_error!(
+                            DekuError::Assertion,
+                            "Integer overflow"
+                        ));
                     }
 
                     result |= $internal_type::from(buf[0]) << shift;
