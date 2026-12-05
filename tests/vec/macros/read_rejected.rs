@@ -1,6 +1,6 @@
 use super::misc;
 
-/// Create write rejected tests
+/// Create write rejected tests.
 macro_rules! create_test_impl_read_rejected {
     // given layout, all endian, all encodings, actual value
     ($layout:ident, $( ($case:ident) ),+ $(,)?) => {

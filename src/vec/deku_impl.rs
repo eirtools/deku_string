@@ -12,7 +12,7 @@ use crate::{
 };
 
 impl<T: Clone> VecDeku<T> {
-    /// Read data from reader
+    /// Read data from reader.
     #[inline]
     fn from_reader_impl<'a, R, Ctx>(
         reader: &mut Reader<R>,
@@ -35,7 +35,7 @@ impl<T: Clone> VecDeku<T> {
         <Vec<T>>::from_reader_with_ctx(reader, (limit, inner_ctx)).map(Into::into)
     }
 
-    /// Read data to writer
+    /// Read data to writer.
     #[inline]
     fn to_writer_impl<W, Ctx>(
         &self,
@@ -68,10 +68,13 @@ where
     V: Clone + DekuReader<'a, Endian>,
 {
     #[inline]
-    fn from_reader_with_ctx<R: no_std_io::Read + no_std_io::Seek>(
+    fn from_reader_with_ctx<R>(
         reader: &mut Reader<R>,
         ctx: (Endian, VecLayout),
-    ) -> Result<Self, DekuError> {
+    ) -> Result<Self, DekuError>
+    where
+        R: no_std_io::Read + no_std_io::Seek,
+    {
         Self::from_reader_impl(reader, ctx.0, ctx.1, ctx.0)
     }
 }
@@ -82,10 +85,13 @@ where
     V: Clone + DekuReader<'a, (Endian, Ctx)>,
 {
     #[inline]
-    fn from_reader_with_ctx<R: no_std_io::Read + no_std_io::Seek>(
+    fn from_reader_with_ctx<R>(
         reader: &mut Reader<R>,
         ctx: (Endian, VecLayout, Ctx),
-    ) -> Result<Self, DekuError> {
+    ) -> Result<Self, DekuError>
+    where
+        R: no_std_io::Read + no_std_io::Seek,
+    {
         Self::from_reader_impl(reader, ctx.0, ctx.1, (ctx.0, ctx.2))
     }
 }
@@ -96,10 +102,13 @@ where
     V: Clone + DekuReader<'a, (Endian, Ctx)>,
 {
     #[inline]
-    fn from_reader_with_ctx<R: no_std_io::Read + no_std_io::Seek>(
+    fn from_reader_with_ctx<R>(
         reader: &mut Reader<R>,
         ctx: (Endian, (VecLayout, Ctx)),
-    ) -> Result<Self, DekuError> {
+    ) -> Result<Self, DekuError>
+    where
+        R: no_std_io::Read + no_std_io::Seek,
+    {
         Self::from_reader_impl(reader, ctx.0, ctx.1.0, (ctx.0, ctx.1.1))
     }
 }
@@ -109,11 +118,14 @@ where
     V: Clone + Default + DekuWriter<Endian>,
 {
     #[inline]
-    fn to_writer<W: no_std_io::Write + no_std_io::Seek>(
+    fn to_writer<W>(
         &self,
         writer: &mut Writer<W>,
         ctx: (Endian, VecLayout),
-    ) -> Result<(), DekuError> {
+    ) -> Result<(), DekuError>
+    where
+        W: no_std_io::Write + no_std_io::Seek,
+    {
         self.to_writer_impl(writer, ctx.0, ctx.1, ctx.0)
     }
 }
@@ -124,11 +136,14 @@ where
     V: Clone + Default + DekuWriter<(Endian, Ctx)>,
 {
     #[inline]
-    fn to_writer<W: no_std_io::Write + no_std_io::Seek>(
+    fn to_writer<W>(
         &self,
         writer: &mut Writer<W>,
         ctx: (Endian, VecLayout, Ctx),
-    ) -> Result<(), DekuError> {
+    ) -> Result<(), DekuError>
+    where
+        W: no_std_io::Write + no_std_io::Seek,
+    {
         self.to_writer_impl(writer, ctx.0, ctx.1, (ctx.0, ctx.2))
     }
 }
@@ -139,11 +154,14 @@ where
     V: Clone + Default + DekuWriter<(Endian, Ctx)>,
 {
     #[inline]
-    fn to_writer<W: no_std_io::Write + no_std_io::Seek>(
+    fn to_writer<W>(
         &self,
         writer: &mut Writer<W>,
         ctx: (Endian, (VecLayout, Ctx)),
-    ) -> Result<(), DekuError> {
+    ) -> Result<(), DekuError>
+    where
+        W: no_std_io::Write + no_std_io::Seek,
+    {
         self.to_writer_impl(writer, ctx.0, ctx.1.0, (ctx.0, ctx.1.1))
     }
 }

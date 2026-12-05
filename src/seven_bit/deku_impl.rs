@@ -73,11 +73,14 @@ macro_rules! int7bit_deku_shim_implementation {
             impl DekuWriter for $local_type {
                 #[inline]
                 #[allow(clippy::as_conversions, reason = "Checked conversion to u8")]
-                fn to_writer<W: no_std_io::Write + no_std_io::Seek>(
+                fn to_writer<W>(
                     &self,
                     writer: &mut Writer<W>,
                     _ctx: (),
-                ) -> Result<(), DekuError> {
+                ) -> Result<(), DekuError>
+                where
+                    W: no_std_io::Write + no_std_io::Seek,
+                {
                     let mut buf = [0];
                     let mut value = self.internal_ref().clone();
 

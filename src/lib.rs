@@ -39,7 +39,7 @@ pub use seven_bit::{SevenBitU8, SevenBitU16, SevenBitU32, SevenBitU64, SevenBitU
 pub use string::{Encoding, StringDeku, StringLayout};
 pub use vec::{VecDeku, VecLayout};
 
-/// Size encoding for length-prefixed [`StringDeku`] and [`VecDeku`]
+/// Size encoding for length-prefixed [`StringDeku`] and [`VecDeku`].
 #[derive(Debug, Clone, Copy)]
 #[non_exhaustive]
 pub enum Size {

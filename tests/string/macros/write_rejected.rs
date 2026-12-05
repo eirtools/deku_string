@@ -7,7 +7,7 @@ macro_rules! _create_test_impl_write_rejected_size {
     };
 }
 
-/// Create write rejected tests
+/// Create write rejected tests.
 macro_rules! create_test_impl_write_rejected {
     ($layout: ident, error: $error: ident, $(($case: ident)),+ $(,)?) => {
         create_test_impl_write_rejected!(
@@ -75,6 +75,5 @@ macro_rules! create_test_impl_write_rejected {
     };
 }
 
-pub(crate) use {
-    _create_test_impl_write_rejected_size, create_test_impl_write_rejected,
-};
+pub(crate) use _create_test_impl_write_rejected_size;
+pub(crate) use create_test_impl_write_rejected;

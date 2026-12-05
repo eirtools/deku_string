@@ -1,4 +1,4 @@
-/// Create read rejected tests
+/// Create read rejected tests.
 macro_rules! create_test_impl_read_rejected {
     (error: $error: ident, $( ($case: ident) ),+ $(,)?) => {
         create_test_impl_read_rejected!(underlying_type: u32, error: $error, $(($case)),+);

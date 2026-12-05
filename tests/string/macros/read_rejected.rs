@@ -1,4 +1,4 @@
-/// Create read rejected tests
+/// Create read rejected tests.
 macro_rules! create_test_impl_read_rejected {
     // given layout, all endian, all encodings
     ( $layout: ident, error: $error: ident, $( ($case: ident) ),+ $(,)?) => {

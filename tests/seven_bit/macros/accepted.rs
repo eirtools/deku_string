@@ -1,4 +1,4 @@
-/// Actual test implementation for read accepted test
+/// Actual test implementation for read accepted test.
 macro_rules! create_test_impl_read_accepted {
     ($(($case: ident, $original_bytes: expr, $underlying_value: expr)),+ $(,)?) => {
         create_test_impl_read_accepted!(underlying_type: u8, $(($case, $original_bytes, $underlying_value)),+);
@@ -29,7 +29,7 @@ macro_rules! create_test_impl_read_accepted {
     };
 }
 
-/// Actual test implementation for write accepted test
+/// Actual test implementation for write accepted test.
 macro_rules! create_test_impl_write_accepted {
     ($(($case: ident, $input_value: expr, $target_bytes: expr)),+ $(,)?) => {
         create_test_impl_write_accepted!(underlying_type: u8, $(($case, $string_value, $target_bytes)),+);
@@ -59,7 +59,7 @@ macro_rules! create_test_impl_write_accepted {
     };
 }
 
-/// Generate both read and write tests with given parameters
+/// Generate both read and write tests with given parameters.
 macro_rules! create_test_impl_rw_accepted{
     (
         underlying_type: $underlying_type: ident,
@@ -87,7 +87,6 @@ macro_rules! create_test_impl_rw_accepted{
     };
 }
 
-pub(crate) use {
-    create_test_impl_read_accepted, create_test_impl_rw_accepted,
-    create_test_impl_write_accepted,
-};
+pub(crate) use create_test_impl_read_accepted;
+pub(crate) use create_test_impl_rw_accepted;
+pub(crate) use create_test_impl_write_accepted;

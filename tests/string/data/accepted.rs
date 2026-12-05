@@ -1,8 +1,8 @@
 use super::layouts::FIXED_LENGTH;
 
-/// Raw data size
+/// Raw data size.
 const UTF_8_FIXED_LENGTH_DATA: usize = FIXED_LENGTH;
-/// Raw data size
+/// Raw data size.
 const UTF_16_FIXED_LENGTH_DATA: usize = FIXED_LENGTH * 2;
 const UTF_32_FIXED_LENGTH_DATA: usize = FIXED_LENGTH * 4;
 
@@ -350,9 +350,9 @@ pub(crate) const UTF_32_FIXED_ALLOW_NO_ZERO_BIG_NO_NULL_INSIDE_IN:
 // * `StringLayout::ZeroEnded` — same as "valid" case
 // * `StringLayout::PrefixLength` (not u8) — same as "valid" case
 
-/// Raw data size
+/// Raw data size.
 const UTF_8_255_DATA: usize = 255;
-/// Raw data size
+/// Raw data size.
 const UTF_16_255_DATA: usize = 255 * 2;
 const UTF_32_255_DATA: usize = 255 * 4;
 

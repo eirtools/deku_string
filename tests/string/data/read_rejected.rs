@@ -1,8 +1,8 @@
 use super::layouts::FIXED_LENGTH;
 
-/// Raw data size
+/// Raw data size.
 const UTF_8_FIXED_LENGTH_DATA: usize = FIXED_LENGTH;
-/// Raw data size
+/// Raw data size.
 const UTF_16_FIXED_LENGTH_DATA: usize = FIXED_LENGTH * 2;
 const UTF_32_FIXED_LENGTH_DATA: usize = FIXED_LENGTH * 4;
 

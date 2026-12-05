@@ -1,4 +1,4 @@
-/// Endian value for Deku context
+/// Endian value for Deku context.
 macro_rules! _ctx_endian {
     (endian: little) => {
         Endian::Little
@@ -73,7 +73,7 @@ macro_rules! _deku_ctx_type {
     };
 }
 
-/// Match value for all supported errors
+/// Match value for all supported errors.
 macro_rules! _match_error {
     (error: assertion) => {
         deku::DekuError::Assertion(_)
@@ -89,7 +89,7 @@ macro_rules! _match_error {
     };
 }
 
-/// Assert for given error
+/// Assert for given error.
 macro_rules! _rejected_check {
     ($value: ident, error: $error: ident) => {
         assert!(
@@ -100,7 +100,11 @@ macro_rules! _rejected_check {
     };
 }
 
-pub(crate) use {
-    _ctx_endian, _data_convert, _data_type, _data_type_static, _deku_ctx,
-    _deku_ctx_type, _match_error, _rejected_check,
-};
+pub(crate) use _ctx_endian;
+pub(crate) use _data_convert;
+pub(crate) use _data_type;
+pub(crate) use _data_type_static;
+pub(crate) use _deku_ctx;
+pub(crate) use _deku_ctx_type;
+pub(crate) use _match_error;
+pub(crate) use _rejected_check;

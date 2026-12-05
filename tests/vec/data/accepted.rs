@@ -1,4 +1,4 @@
-//! Input data for accepted tests
+//! Input data for accepted tests.
 
 use super::layouts::FIXED_LENGTH;
 
