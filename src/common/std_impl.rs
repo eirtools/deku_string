@@ -67,7 +67,10 @@ macro_rules! std_shim_implementation {
 
             impl Hash for $local_type {
                 #[inline]
-                fn hash<H: Hasher>(&self, state: &mut H) {
+                fn hash<H>(&self, state: &mut H)
+                where
+                    H: Hasher,
+                {
                     self.internal_ref().hash(state);
                 }
             }
@@ -174,7 +177,10 @@ macro_rules! std_shim_implementation {
                     use core::hash::{Hash, Hasher as _};
                     use std::collections::hash_map::DefaultHasher;
 
-                    fn calculate_hash<T: Hash + ?Sized>(value: &T) -> u64 {
+                    fn calculate_hash<T>(value: &T) -> u64
+                    where
+                        T: Hash + ?Sized,
+                    {
                         let mut hasher = DefaultHasher::new();
                         value.hash(&mut hasher);
                         hasher.finish()

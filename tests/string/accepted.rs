@@ -4,7 +4,7 @@
     reason = "<https://github.com/rust-lang/rust-clippy/issues/11024>"
 )]
 
-//! Accepted read and write tests for UTF-8 & UTF-16 strings
+//! Accepted read and write tests for UTF-8 & UTF-16 strings.
 mod data;
 mod macros;
 

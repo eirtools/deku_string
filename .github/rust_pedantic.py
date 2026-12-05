@@ -8,9 +8,11 @@ allowed_in_project = (
     "clippy::integer_division",  # maybe important in some contexts.
     "clippy::arithmetic_side_effects",  #  maybe important in some contexts.
     "clippy::multiple_inherent_impl",  # In current code it's organized well.
+    "clippy::definition_in_module_root", # In current code it's organized well.
 )
 
 allowed_globally = (
+
     "clippy::blanket_clippy_restriction_lints",  # Enabling pedantic clippy.
     "clippy::allow_attributes",  # Just don't allow them without reasons.
     "clippy::implicit_return",  # Syntax sugar.
@@ -69,6 +71,7 @@ def call_clippy():
     color = ["--color", "always"]
     targets = ["--all-targets", "--all-features"]
     future = ["--future-incompat-report"]
+    future = []
     clippy_cli = (
         ["cargo", "clippy"] + color + targets + future + ["--"] + list(clippy_rules())
     )

@@ -9,18 +9,18 @@ pub(crate) mod std_impl;
 
 /// Operations like move, ref and ref mut for inner values.
 pub(crate) trait InternalValue {
-    /// Internal type for this wrapper
+    /// Internal type for this wrapper.
     type InternalType;
 
-    /// Move internal value out of wrapper
+    /// Move internal value out of wrapper.
     #[must_use]
     fn internal_move(self) -> Self::InternalType;
 
-    /// Reference internal value as mutable
+    /// Reference internal value as mutable.
     #[must_use]
     fn internal_mut(&mut self) -> &mut Self::InternalType;
 
-    /// Reference internal value
+    /// Reference internal value.
     #[must_use]
     fn internal_ref(&self) -> &Self::InternalType;
 }

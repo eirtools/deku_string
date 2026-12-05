@@ -1,4 +1,4 @@
-/// Create write rejected tests
+/// Create write rejected tests.
 macro_rules! create_test_impl_write_rejected {
     ($(($case: ident)),+ $(,)?) => {
         create_test_impl_write_rejected!(underlying_type: u32, $(($case)),+);

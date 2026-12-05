@@ -12,7 +12,7 @@ use crate::Size;
 /// Thin wrapper around [`alloc::vec::Vec<T>`] to read and write in various layouts.
 ///
 /// It designed to make it easy to create complicated fields like this:
-///   `encrypted_compressed_items: Encrypted<Compressed<FixedLengthVec<PascalString>>>`
+///   `encrypted_compressed_items: Encrypted<Compressed<FixedLengthVec<PascalString>>>`.
 ///
 /// Example usage of [`VecDeku`]:
 ///
@@ -50,9 +50,9 @@ pub enum VecLayout {
         usize,
     ),
 
-    /// String is prefixed by length value
+    /// String is prefixed by length value.
     LengthPrefix(Size),
 
-    /// Read until the reader end
+    /// Read until the reader end.
     End,
 }

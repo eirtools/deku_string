@@ -4,7 +4,7 @@
     reason = "<https://github.com/rust-lang/rust-clippy/issues/11024>"
 )]
 
-//! Rejected write tests
+//! Rejected write tests.
 mod data;
 mod macros;
 

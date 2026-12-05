@@ -1,6 +1,6 @@
 use super::misc;
 
-/// Actual test implementation for read accepted test
+/// Actual test implementation for read accepted test.
 macro_rules! _create_test_impl_read_accepted {
     (
         $layout:ident,
@@ -54,7 +54,7 @@ macro_rules! _create_test_impl_read_accepted {
     };
 }
 
-/// Actual test implementation for write accepted test
+/// Actual test implementation for write accepted test.
 macro_rules! _create_test_impl_write_accepted {
     (
         $layout:ident,
@@ -121,7 +121,7 @@ macro_rules! _create_test_impl_rw_accepted_impl{
     };
 }
 
-/// Generate data constant names
+/// Generate data constant names.
 macro_rules! _rw_accepted_naming_impl {
     (_in_, $layout:ident, $endian:ident, $data:ident, $case:ident) => {
         paste! { [<$data:upper _ $case:upper _BUF_IN>] }
@@ -140,7 +140,7 @@ macro_rules! _rw_accepted_naming_impl {
     };
 }
 
-/// Generate read and write tests, parameters will be generated
+/// Generate read and write tests, parameters will be generated.
 macro_rules! create_test_impl_rw_accepted {
     // Goal
     (@accum $layout:ident, data: $data: ident, endian: $endian: ident, ($($out:tt)+) $(,)?) => {
@@ -187,8 +187,8 @@ macro_rules! create_test_impl_rw_accepted {
     };
 }
 
-pub(crate) use {
-    _create_test_impl_read_accepted, _create_test_impl_rw_accepted_impl,
-    _create_test_impl_write_accepted, _rw_accepted_naming_impl,
-    create_test_impl_rw_accepted,
-};
+pub(crate) use _create_test_impl_read_accepted;
+pub(crate) use _create_test_impl_rw_accepted_impl;
+pub(crate) use _create_test_impl_write_accepted;
+pub(crate) use _rw_accepted_naming_impl;
+pub(crate) use create_test_impl_rw_accepted;

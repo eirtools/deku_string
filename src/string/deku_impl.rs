@@ -6,7 +6,7 @@ use alloc::vec::Vec;
 use deku::ctx::{Endian, Limit};
 use deku::reader::Reader;
 use deku::writer::Writer;
-use deku::{DekuError, DekuReader, DekuWriter, no_std_io};
+use deku::{DekuError, DekuReader, DekuWriter, deku_error, no_std_io};
 
 use crate::common::deku_impl::write_data_fixed_length;
 use crate::{
@@ -15,7 +15,7 @@ use crate::{
 };
 
 impl StringDeku {
-    /// Read from reader with context
+    /// Read from reader with context.
     #[inline]
     fn from_reader_impl<R>(
         reader: &mut Reader<R>,
@@ -57,19 +57,22 @@ impl StringDeku {
         }
     }
 
-    /// Write to a reader with context
+    /// Write to a reader with context.
     #[inline]
-    fn to_writer_impl<W: no_std_io::Write + no_std_io::Seek>(
+    fn to_writer_impl<W>(
         &self,
         writer: &mut Writer<W>,
         endian: Endian,
         encoding: Encoding,
         layout: StringLayout,
-    ) -> Result<(), DekuError> {
+    ) -> Result<(), DekuError>
+    where
+        W: no_std_io::Write + no_std_io::Seek,
+    {
         match encoding {
             Encoding::Utf8 => {
-                let buf = self.internal_ref().as_bytes().to_vec();
-                write_string(writer, endian, layout, &buf)
+                let buf = self.internal_ref().as_bytes();
+                write_string(writer, endian, layout, buf)
             }
             Encoding::Utf16 => {
                 let buf = self.internal_ref().encode_utf16().collect::<Vec<u16>>();
@@ -87,27 +90,27 @@ impl StringDeku {
     }
 }
 
-/// Convert UTF-8 data (native endian) to string
+/// Convert UTF-8 data (native endian) to string.
 #[inline]
 fn convert_utf_8(buf: &[u8]) -> Result<String, DekuError> {
     #[allow(clippy::map_err_ignore, reason = "Deku doesn't support custom errors")]
     String::from_utf8(buf.to_vec())
-        .map_err(|_| DekuError::Parse("Invalid UTF-8".into()))
+        .map_err(|_| deku_error!(DekuError::Parse, "Invalid UTF-8"))
 }
 
-/// Convert UTF-16 data (native endian) to string
+/// Convert UTF-16 data (native endian) to string.
 fn convert_utf_16(buf: &[u16]) -> Result<String, DekuError> {
     #[allow(clippy::map_err_ignore, reason = "Deku doesn't support custom errors")]
-    String::from_utf16(buf).map_err(|_| DekuError::Parse("Invalid UTF-16".into()))
+    String::from_utf16(buf).map_err(|_| deku_error!(DekuError::Parse, "Invalid UTF-16"))
 }
 
-/// Convert UTF-32 data (native endian) to string
+/// Convert UTF-32 data (native endian) to string.
 #[inline]
 fn convert_utf_32(buf: &[u32]) -> Result<String, DekuError> {
     let mut result: Vec<char> = vec![];
     buf.iter().try_fold((), |(), value| {
         let Some(ch) = char::from_u32(*value) else {
-            return Err(DekuError::Parse("Invalid UTF-32".into()));
+            return Err(deku_error!(DekuError::Parse, "Invalid UTF-32"));
         };
         result.push(ch);
         Ok(())
@@ -116,14 +119,15 @@ fn convert_utf_32(buf: &[u32]) -> Result<String, DekuError> {
 }
 
 impl DekuReader<'_, (Endian, Encoding, StringLayout)> for StringDeku {
-    /// Read string from reader
+    /// Read string from reader.
     #[inline]
-    fn from_reader_with_ctx<R: no_std_io::Read + no_std_io::Seek>(
+    fn from_reader_with_ctx<R>(
         reader: &mut Reader<R>,
         ctx: (Endian, Encoding, StringLayout),
     ) -> Result<Self, DekuError>
     where
         Self: Sized,
+        R: no_std_io::Read + no_std_io::Seek,
     {
         let (endian, encoding, layout) = ctx;
         Self::from_reader_impl(reader, endian, encoding, layout)
@@ -131,14 +135,15 @@ impl DekuReader<'_, (Endian, Encoding, StringLayout)> for StringDeku {
 }
 
 impl DekuReader<'_, (Endian, (Encoding, StringLayout))> for StringDeku {
-    /// Read string from reader
+    /// Read string from reader.
     #[inline]
-    fn from_reader_with_ctx<R: no_std_io::Read + no_std_io::Seek>(
+    fn from_reader_with_ctx<R>(
         reader: &mut Reader<R>,
         ctx: (Endian, (Encoding, StringLayout)),
     ) -> Result<Self, DekuError>
     where
         Self: Sized,
+        R: no_std_io::Read + no_std_io::Seek,
     {
         let (endian, (encoding, layout)) = ctx;
         Self::from_reader_impl(reader, endian, encoding, layout)
@@ -148,11 +153,14 @@ impl DekuReader<'_, (Endian, (Encoding, StringLayout))> for StringDeku {
 impl DekuWriter<(Endian, Encoding, StringLayout)> for StringDeku {
     /// Write string to the writer.
     #[inline]
-    fn to_writer<W: no_std_io::Write + no_std_io::Seek>(
+    fn to_writer<W>(
         &self,
         writer: &mut Writer<W>,
         ctx: (Endian, Encoding, StringLayout),
-    ) -> Result<(), DekuError> {
+    ) -> Result<(), DekuError>
+    where
+        W: no_std_io::Write + no_std_io::Seek,
+    {
         let (endian, encoding, layout) = ctx;
         self.to_writer_impl(writer, endian, encoding, layout)
     }
@@ -161,11 +169,14 @@ impl DekuWriter<(Endian, Encoding, StringLayout)> for StringDeku {
 impl DekuWriter<(Endian, (Encoding, StringLayout))> for StringDeku {
     /// Write string to the writer.
     #[inline]
-    fn to_writer<W: no_std_io::Write + no_std_io::Seek>(
+    fn to_writer<W>(
         &self,
         writer: &mut Writer<W>,
         ctx: (Endian, (Encoding, StringLayout)),
-    ) -> Result<(), DekuError> {
+    ) -> Result<(), DekuError>
+    where
+        W: no_std_io::Write + no_std_io::Seek,
+    {
         let (endian, (encoding, layout)) = ctx;
         self.to_writer_impl(writer, endian, encoding, layout)
     }
@@ -183,16 +194,19 @@ type ReadRequirements = (
 );
 
 /// Read limit and null placement requirements from layout and reader (if
-/// prefixed)
+/// prefixed).
 ///
 /// Zero-ended gives another limit kind that based on size, thus result can't be
 /// just a size.
 #[inline]
-fn read_requirements<R: no_std_io::Read + no_std_io::Seek>(
+fn read_requirements<R>(
     reader: &mut Reader<R>,
     endian: Endian,
     layout: StringLayout,
-) -> Result<ReadRequirements, DekuError> {
+) -> Result<ReadRequirements, DekuError>
+where
+    R: no_std_io::Read + no_std_io::Seek,
+{
     match layout {
         StringLayout::FixedLength {
             size,
@@ -261,15 +275,17 @@ where
         NullRequirement::Accepted => {}
         NullRequirement::Required => {
             if first_null == buf.len() {
-                return Err(DekuError::Assertion(
-                    "Null must be present in the buffer".into(),
+                return Err(deku_error!(
+                    DekuError::Assertion,
+                    "Null must be present in the buffer"
                 ));
             }
         }
         NullRequirement::Rejected => {
             if first_null != buf.len() {
-                return Err(DekuError::Assertion(
-                    "Null must be present in the buffer".into(),
+                return Err(deku_error!(
+                    DekuError::Assertion,
+                    "Null must be present in the buffer"
                 ));
             }
         }
@@ -278,13 +294,13 @@ where
     convert(&buf[..first_null]).map(Into::into)
 }
 
-/// Common implementation to write Vec<T> where T is u8, u16 or u32
+/// Common implementation to write Vec<T> where T is u8, u16 or u32.
 #[inline]
 fn write_string<W, T>(
     writer: &mut Writer<W>,
     endian: Endian,
     layout: StringLayout,
-    buf: &Vec<T>,
+    buf: &[T],
 ) -> Result<(), DekuError>
 where
     W: no_std_io::Write + no_std_io::Seek,
@@ -295,8 +311,9 @@ where
 
     let first_null: usize = buf.iter().position(|x| *x == zero).unwrap_or(buf.len());
     if first_null != buf.len() {
-        return Err(DekuError::Assertion(
-            "Null MUST NOT be present in the binary representation".into(),
+        return Err(deku_error!(
+            DekuError::Assertion,
+            "Null MUST NOT be present in the binary representation"
         ));
     }
 
@@ -315,10 +332,10 @@ where
             allow_no_null,
         } => {
             if !allow_no_null && first_null == size {
-                return Err(DekuError::Assertion(
+                return Err(deku_error!(
+                    DekuError::Assertion,
                     "String fills whole output buffer, while Null character must be \
                      written"
-                        .into(),
                 ));
             }
 
@@ -327,15 +344,15 @@ where
     }
 }
 
-/// Requirement for null character presence
+/// Requirement for null character presence.
 #[derive(Debug, PartialEq, PartialOrd)]
 enum NullRequirement {
-    /// Null character is required to be somewhere in a buffer
+    /// Null character is required to be somewhere in a buffer.
     Required,
 
-    /// Null character is accepted to be or not to be in a buffer
+    /// Null character is accepted to be or not to be in a buffer.
     Accepted,
 
-    /// Null character is no accepted to be in a buffer
+    /// Null character is no accepted to be in a buffer.
     Rejected,
 }

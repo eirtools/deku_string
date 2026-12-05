@@ -1,4 +1,4 @@
-/// Actual test implementation for read accepted test
+/// Actual test implementation for read accepted test.
 macro_rules! create_test_impl_read_accepted {
     (
         $layout: ident,
@@ -51,7 +51,7 @@ macro_rules! create_test_impl_read_accepted {
     };
 }
 
-/// Actual test implementation for write accepted test
+/// Actual test implementation for write accepted test.
 macro_rules! create_test_impl_write_accepted {
     (
         $layout: ident,
@@ -100,7 +100,7 @@ macro_rules! create_test_impl_write_accepted {
     };
 }
 
-/// Generate both read and write tests with given parameters
+/// Generate both read and write tests with given parameters.
 macro_rules! _create_test_impl_rw_accepted_internal{
     (
         $layout: ident,
@@ -136,7 +136,7 @@ macro_rules! _rw_accepted_naming_impl {
     };
 }
 
-/// Generate read and write tests, parameters will be generated
+/// Generate read and write tests, parameters will be generated.
 macro_rules! create_test_impl_rw_accepted {
     (
         @accum $layout: ident,
@@ -193,8 +193,8 @@ macro_rules! create_test_impl_rw_accepted {
     };
 }
 
-pub(crate) use {
-    _create_test_impl_rw_accepted_internal, _rw_accepted_naming_impl,
-    create_test_impl_read_accepted, create_test_impl_rw_accepted,
-    create_test_impl_write_accepted,
-};
+pub(crate) use _create_test_impl_rw_accepted_internal;
+pub(crate) use _rw_accepted_naming_impl;
+pub(crate) use create_test_impl_read_accepted;
+pub(crate) use create_test_impl_rw_accepted;
+pub(crate) use create_test_impl_write_accepted;

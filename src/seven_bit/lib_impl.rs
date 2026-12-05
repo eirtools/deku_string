@@ -22,7 +22,7 @@ macro_rules! new_impl {
             use crate::$local_type;
 
             impl $local_type {
-                /// Construct new struct
+                /// Construct new struct.
                 #[inline]
                 #[must_use]
                 pub const fn new(input: $internal_type) -> Self {

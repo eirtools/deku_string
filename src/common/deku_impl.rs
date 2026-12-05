@@ -12,7 +12,7 @@ use deku::{DekuError, DekuReader as _, DekuWriter, no_std_io};
 
 use crate::{SevenBitU32, Size};
 
-/// Read expected size from stream
+/// Read expected size from stream.
 #[allow(clippy::as_conversions, reason = "Assume that usize > u32")]
 #[inline]
 pub(crate) fn read_size_prefix<R>(
@@ -34,7 +34,7 @@ where
     })
 }
 
-/// Write length-prefixed data into stream
+/// Write length-prefixed data into stream.
 #[allow(clippy::as_conversions, reason = "Assume that usize > u32")]
 #[inline]
 pub(crate) fn write_size_prefix<W>(
@@ -62,7 +62,9 @@ where
 
         #[cfg(not(feature = "descriptive-errors"))]
         {
-            return Err(DekuError::Assertion("Encoded data length cannot exceeded"));
+            return Err(DekuError::Assertion(
+                "Encoded data length cannot exceed limit",
+            ));
         }
     }
 
@@ -78,7 +80,7 @@ where
     }
 }
 
-/// Write fixed-length buffer into stream
+/// Write fixed-length buffer into stream.
 #[inline]
 pub(crate) fn write_data_fixed_length<T, W, Ctx>(
     writer: &mut Writer<W>,
@@ -104,7 +106,7 @@ where
         #[cfg(not(feature = "descriptive-errors"))]
         {
             return Err(DekuError::Assertion(
-                "Encoded data length cannot be exceeded",
+                "Encoded data length cannot be exceed limit",
             ));
         }
     }
