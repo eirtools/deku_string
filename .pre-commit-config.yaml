@@ -55,6 +55,6 @@ repos:
     language: rust
     entry: cargo-deny check
     additional_dependencies:
-    - cli:cargo-deny:0.20.2
+    - cli:cargo-deny:0.22.3
     pass_filenames: false
     always_run: true
