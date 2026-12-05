@@ -11,7 +11,7 @@ use crate::{
     InternalValue as _, VecDeku, VecLayout, read_size_prefix, write_size_prefix,
 };
 
-impl<T: Clone> VecDeku<T> {
+impl<T> VecDeku<T> {
     /// Read data from reader.
     #[inline]
     fn from_reader_impl<'a, R, Ctx>(
@@ -22,7 +22,7 @@ impl<T: Clone> VecDeku<T> {
     ) -> Result<Self, DekuError>
     where
         Ctx: Copy,
-        T: Clone + DekuReader<'a, Ctx>,
+        T: DekuReader<'a, Ctx>,
         R: no_std_io::Read + no_std_io::Seek,
     {
         let limit = match layout {
@@ -46,7 +46,7 @@ impl<T: Clone> VecDeku<T> {
     ) -> Result<(), DekuError>
     where
         Ctx: Copy,
-        T: Clone + Default + DekuWriter<Ctx>,
+        T: Default + DekuWriter<Ctx>,
         W: no_std_io::Write + no_std_io::Seek,
     {
         match layout {
@@ -65,7 +65,7 @@ impl<T: Clone> VecDeku<T> {
 
 impl<'a, V> DekuReader<'a, (Endian, VecLayout)> for VecDeku<V>
 where
-    V: Clone + DekuReader<'a, Endian>,
+    V: DekuReader<'a, Endian>,
 {
     #[inline]
     fn from_reader_with_ctx<R>(
@@ -115,7 +115,7 @@ where
 
 impl<V> DekuWriter<(Endian, VecLayout)> for VecDeku<V>
 where
-    V: Clone + Default + DekuWriter<Endian>,
+    V: Default + DekuWriter<Endian>,
 {
     #[inline]
     fn to_writer<W>(
@@ -133,7 +133,7 @@ where
 impl<V, Ctx> DekuWriter<(Endian, VecLayout, Ctx)> for VecDeku<V>
 where
     Ctx: Copy,
-    V: Clone + Default + DekuWriter<(Endian, Ctx)>,
+    V: Default + DekuWriter<(Endian, Ctx)>,
 {
     #[inline]
     fn to_writer<W>(
@@ -151,7 +151,7 @@ where
 impl<V, Ctx> DekuWriter<(Endian, (VecLayout, Ctx))> for VecDeku<V>
 where
     Ctx: Copy,
-    V: Clone + Default + DekuWriter<(Endian, Ctx)>,
+    V: Default + DekuWriter<(Endian, Ctx)>,
 {
     #[inline]
     fn to_writer<W>(

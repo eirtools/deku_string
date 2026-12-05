@@ -7,7 +7,7 @@ use super::VecDeku;
 
 impl<T> InternalValue for VecDeku<T>
 where
-    T: Sized + Clone,
+    T: Sized,
 {
     type InternalType = Vec<T>;
 

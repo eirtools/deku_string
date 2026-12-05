@@ -1,14 +1,8 @@
 //! Common methods to implement Deku interfaces for buffers in this lib.
-
-#[cfg(feature = "descriptive-errors")]
-use alloc::borrow::Cow;
-#[cfg(feature = "descriptive-errors")]
-use alloc::format;
-
 use deku::ctx::Endian;
 use deku::reader::Reader;
 use deku::writer::Writer;
-use deku::{DekuError, DekuReader as _, DekuWriter, no_std_io};
+use deku::{DekuError, DekuReader as _, DekuWriter, deku_error, no_std_io};
 
 use crate::{SevenBitU32, Size};
 
@@ -53,19 +47,12 @@ where
     };
 
     if length > max_size {
-        #[cfg(feature = "descriptive-errors")]
-        {
-            return Err(DekuError::Assertion(Cow::from(format!(
-                "Encoded data length cannot exceed {max_size} bytes"
-            ))));
-        }
-
-        #[cfg(not(feature = "descriptive-errors"))]
-        {
-            return Err(DekuError::Assertion(
-                "Encoded data length cannot exceed limit",
-            ));
-        }
+        return Err(deku_error!(
+            DekuError::Assertion,
+            "The data length exceeds the maximum allowed by the size prefix",
+            "{} bytes",
+            max_size
+        ));
     }
 
     #[allow(clippy::cast_possible_truncation, reason = "Checked above")]
@@ -91,24 +78,17 @@ pub(crate) fn write_data_fixed_length<T, W, Ctx>(
 ) -> Result<(), DekuError>
 where
     Ctx: Copy,
-    T: Clone + Default + DekuWriter<Ctx>,
+    T: Default + DekuWriter<Ctx>,
     W: no_std_io::Write + no_std_io::Seek,
 {
     let len = data.len();
     if len > size {
-        #[cfg(feature = "descriptive-errors")]
-        {
-            return Err(DekuError::Assertion(Cow::from(format!(
-                "Encoded data length cannot exceed {size} elements"
-            ))));
-        }
-
-        #[cfg(not(feature = "descriptive-errors"))]
-        {
-            return Err(DekuError::Assertion(
-                "Encoded data length cannot be exceed limit",
-            ));
-        }
+        return Err(deku_error!(
+            DekuError::Assertion,
+            "The data contains more elements than the fixed length allows",
+            "{} elements",
+            size
+        ));
     }
 
     data.to_writer(writer, inner_ctx)?;

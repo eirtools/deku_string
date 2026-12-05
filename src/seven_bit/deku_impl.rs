@@ -53,8 +53,6 @@ macro_rules! int7bit_deku_shim_implementation {
                         shift += 7;
                     }
 
-                    // assert!(bits_rest > 0, "Unlikely to ever happen");
-
                     reader.read_bytes(1, &mut buf, Order::default())?;
 
                     // rest_max_value is 1 + actual maximum value.
@@ -63,7 +61,8 @@ macro_rules! int7bit_deku_shim_implementation {
                     if buf[0] >= rest_max_value {
                         return Err(deku_error!(
                             DekuError::Assertion,
-                            "Integer overflow"
+                            "The 7-bit encoded integer is too large for the target \
+                             type"
                         ));
                     }
 
