@@ -1,6 +1,5 @@
 //! Deku-related implementation for [`crate::StringDeku`].
 use alloc::string::String;
-use alloc::vec;
 use alloc::vec::Vec;
 
 use deku::ctx::{Endian, Limit};
@@ -95,27 +94,26 @@ impl StringDeku {
 fn convert_utf_8(buf: &[u8]) -> Result<String, DekuError> {
     #[allow(clippy::map_err_ignore, reason = "Deku doesn't support custom errors")]
     String::from_utf8(buf.to_vec())
-        .map_err(|_| deku_error!(DekuError::Parse, "Invalid UTF-8"))
+        .map_err(|_| deku_error!(DekuError::Parse, "Input is not valid UTF-8"))
 }
 
 /// Convert UTF-16 data (native endian) to string.
 fn convert_utf_16(buf: &[u16]) -> Result<String, DekuError> {
     #[allow(clippy::map_err_ignore, reason = "Deku doesn't support custom errors")]
-    String::from_utf16(buf).map_err(|_| deku_error!(DekuError::Parse, "Invalid UTF-16"))
+    String::from_utf16(buf)
+        .map_err(|_| deku_error!(DekuError::Parse, "Input is not valid UTF-16"))
 }
 
 /// Convert UTF-32 data (native endian) to string.
 #[inline]
 fn convert_utf_32(buf: &[u32]) -> Result<String, DekuError> {
-    let mut result: Vec<char> = vec![];
-    buf.iter().try_fold((), |(), value| {
-        let Some(ch) = char::from_u32(*value) else {
-            return Err(deku_error!(DekuError::Parse, "Invalid UTF-32"));
-        };
-        result.push(ch);
-        Ok(())
-    })?;
-    Ok(result.into_iter().collect())
+    buf.iter()
+        .map(|value| {
+            char::from_u32(*value).ok_or_else(|| {
+                deku_error!(DekuError::Parse, "Input is not valid UTF-32")
+            })
+        })
+        .collect()
 }
 
 impl DekuReader<'_, (Endian, Encoding, StringLayout)> for StringDeku {
@@ -277,7 +275,7 @@ where
             if first_null == buf.len() {
                 return Err(deku_error!(
                     DekuError::Assertion,
-                    "Null must be present in the buffer"
+                    "A NUL terminator was expected, but not found"
                 ));
             }
         }
@@ -285,7 +283,7 @@ where
             if first_null != buf.len() {
                 return Err(deku_error!(
                     DekuError::Assertion,
-                    "Null must be present in the buffer"
+                    "A NUL character is not allowed inside the string data"
                 ));
             }
         }
@@ -313,7 +311,7 @@ where
     if first_null != buf.len() {
         return Err(deku_error!(
             DekuError::Assertion,
-            "Null MUST NOT be present in the binary representation"
+            "A NUL character is not allowed inside the string data"
         ));
     }
 
@@ -334,8 +332,8 @@ where
             if !allow_no_null && first_null == size {
                 return Err(deku_error!(
                     DekuError::Assertion,
-                    "String fills whole output buffer, while Null character must be \
-                     written"
+                    "The string fills the entire fixed-length buffer, leaving no  \
+                     space for a NUL terminator"
                 ));
             }
 

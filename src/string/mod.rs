@@ -1,4 +1,4 @@
-//! Wrapper around String to read and write with various layouts.
+//! Wrapper around [`alloc::string::String`] to read and write with various layouts.
 use crate::Size;
 use alloc::string::String;
 
@@ -13,7 +13,7 @@ mod std_impl;
 /// It's designed to define supported layouts easy to read and easy to write without
 /// additional functions.
 ///
-/// Example usage of [`StringDeku`]:
+/// Example usage of [`crate::StringDeku`]:
 ///
 /// ```rust
 /// use deku_string::{Encoding, Size, StringDeku, StringLayout};

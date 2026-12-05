@@ -1,4 +1,4 @@
-//! Wrapper around `Vec<T>` to read and write with various layouts.
+//! Wrapper around [`alloc::vec::Vec<T>`] to read and write with various layouts.
 mod deku_impl;
 mod lib_impl;
 #[cfg(feature = "serde")]
@@ -14,7 +14,7 @@ use crate::Size;
 /// It designed to make it easy to create complicated fields like this:
 ///   `encrypted_compressed_items: Encrypted<Compressed<FixedLengthVec<PascalString>>>`.
 ///
-/// Example usage of [`VecDeku`]:
+/// Example usage of [`crate::VecDeku`]:
 ///
 /// ```rust
 /// use deku_string::{Encoding, Size, StringDeku, StringLayout, VecDeku, VecLayout};

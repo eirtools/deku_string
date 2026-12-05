@@ -40,7 +40,7 @@ struct SampleModel {
 
     // Vector of strings, each of them have their own layout.
     #[deku(ctx = "VecLayout::LengthPrefix(Size::U32_7Bit), (Encoding::Utf8, StringLayout::LengthPrefix(Size::U8))")]
-    vec_of_strings: VecDeku<StringDeku>
+    vec_of_strings: VecDeku<StringDeku>,
 
     // Read u8 into vector to the end.
     #[deku(ctx = "VecLayout::FixedSize(10)")]
