@@ -33,7 +33,7 @@ use crate::Size;
 #[derive(Clone, Default, Eq, Ord, PartialEq, PartialOrd)]
 pub struct VecDeku<T>(Vec<T>)
 where
-    T: Sized + Clone;
+    T: Sized;
 
 /// Supported vec binary layouts.
 #[derive(Debug, Clone, Copy)]

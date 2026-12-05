@@ -78,7 +78,7 @@ pub(crate) fn write_data_fixed_length<T, W, Ctx>(
 ) -> Result<(), DekuError>
 where
     Ctx: Copy,
-    T: Clone + Default + DekuWriter<Ctx>,
+    T: Default + DekuWriter<Ctx>,
     W: no_std_io::Write + no_std_io::Seek,
 {
     let len = data.len();

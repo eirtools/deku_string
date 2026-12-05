@@ -21,7 +21,7 @@ where
 
 impl<T> DerefMut for VecDeku<T>
 where
-    T: Sized + Clone,
+    T: Sized,
 {
     #[inline]
     fn deref_mut(&mut self) -> &mut Self::Target {
@@ -31,7 +31,7 @@ where
 
 impl<T> Deref for VecDeku<T>
 where
-    T: Sized + Clone,
+    T: Sized,
 {
     type Target = [T];
 
@@ -43,7 +43,7 @@ where
 
 impl<T> Debug for VecDeku<T>
 where
-    T: Sized + Clone + Debug,
+    T: Sized + Debug,
 {
     #[inline]
     #[allow(
@@ -67,17 +67,17 @@ where
 
 impl<T> From<Vec<T>> for VecDeku<T>
 where
-    T: Sized + Clone,
+    T: Sized,
 {
     #[inline]
     fn from(input: Vec<T>) -> Self {
-        Self::new(&input)
+        Self(input)
     }
 }
 
 impl<T> From<VecDeku<T>> for Vec<T>
 where
-    T: Sized + Clone,
+    T: Sized,
 {
     #[inline]
     fn from(local: VecDeku<T>) -> Self {
@@ -87,7 +87,7 @@ where
 
 impl<T> AsRef<[T]> for VecDeku<T>
 where
-    T: Sized + Clone,
+    T: Sized,
 {
     #[inline]
     fn as_ref(&self) -> &[T] {
@@ -97,7 +97,7 @@ where
 
 impl<T> AsMut<Vec<T>> for VecDeku<T>
 where
-    T: Sized + Clone,
+    T: Sized,
 {
     #[inline]
     fn as_mut(&mut self) -> &mut Vec<T> {
@@ -107,7 +107,7 @@ where
 
 impl<T> Hash for VecDeku<T>
 where
-    T: Sized + Clone + PartialEq + PartialOrd + Hash,
+    T: Sized + PartialEq + PartialOrd + Hash,
 {
     #[inline]
     fn hash<H>(&self, state: &mut H)
@@ -120,7 +120,7 @@ where
 
 impl<T> PartialEq<&[T]> for VecDeku<T>
 where
-    T: Sized + Clone + PartialEq,
+    T: Sized + PartialEq,
 {
     #[inline]
     fn eq(&self, other: &&[T]) -> bool {
@@ -130,7 +130,7 @@ where
 
 impl<T> PartialEq<VecDeku<T>> for &[T]
 where
-    T: Sized + Clone + PartialEq,
+    T: Sized + PartialEq,
 {
     #[inline]
     fn eq(&self, other: &VecDeku<T>) -> bool {
@@ -140,7 +140,7 @@ where
 
 impl<T> PartialEq<Vec<T>> for VecDeku<T>
 where
-    T: Sized + Clone + PartialEq,
+    T: Sized + PartialEq,
 {
     #[inline]
     fn eq(&self, other: &Vec<T>) -> bool {
@@ -150,7 +150,7 @@ where
 
 impl<T> PartialEq<VecDeku<T>> for Vec<T>
 where
-    T: Sized + Clone + PartialEq,
+    T: Sized + PartialEq,
 {
     #[inline]
     fn eq(&self, other: &VecDeku<T>) -> bool {
@@ -160,7 +160,7 @@ where
 
 impl<T> PartialOrd<Vec<T>> for VecDeku<T>
 where
-    T: Sized + Clone + PartialOrd,
+    T: Sized + PartialOrd,
 {
     #[inline]
     fn partial_cmp(&self, other: &Vec<T>) -> Option<Ordering> {
@@ -170,7 +170,7 @@ where
 
 impl<T> PartialOrd<VecDeku<T>> for Vec<T>
 where
-    T: Sized + Clone + PartialOrd,
+    T: Sized + PartialOrd,
 {
     #[inline]
     fn partial_cmp(&self, other: &VecDeku<T>) -> Option<Ordering> {

@@ -29,7 +29,7 @@ impl StringDeku {
             read_requirements(reader, endian, layout)?;
 
         // other limits are the same, but have different types.
-        // This won't ever match for zero-ended strings
+        // This won't ever match for zero-ended strings.
         if limit_u8 == Limit::Count(0) {
             // if requested length is 0, skip the data
             return Ok(Self::from(""));
@@ -91,25 +91,29 @@ impl StringDeku {
 
 /// Convert UTF-8 data (native endian) to string.
 #[inline]
-fn convert_utf_8(buf: &[u8]) -> Result<String, DekuError> {
+fn convert_utf_8(buf: Vec<u8>) -> Result<String, DekuError> {
     #[allow(clippy::map_err_ignore, reason = "Deku doesn't support custom errors")]
-    String::from_utf8(buf.to_vec())
+    String::from_utf8(buf)
         .map_err(|_| deku_error!(DekuError::Parse, "Input is not valid UTF-8"))
 }
 
 /// Convert UTF-16 data (native endian) to string.
-fn convert_utf_16(buf: &[u16]) -> Result<String, DekuError> {
+#[allow(
+    clippy::needless_pass_by_value,
+    reason = "Common API for UTF-8 and UTF-32"
+)]
+fn convert_utf_16(buf: Vec<u16>) -> Result<String, DekuError> {
     #[allow(clippy::map_err_ignore, reason = "Deku doesn't support custom errors")]
-    String::from_utf16(buf)
+    String::from_utf16(&buf)
         .map_err(|_| deku_error!(DekuError::Parse, "Input is not valid UTF-16"))
 }
 
 /// Convert UTF-32 data (native endian) to string.
 #[inline]
-fn convert_utf_32(buf: &[u32]) -> Result<String, DekuError> {
-    buf.iter()
+fn convert_utf_32(buf: Vec<u32>) -> Result<String, DekuError> {
+    buf.into_iter()
         .map(|value| {
-            char::from_u32(*value).ok_or_else(|| {
+            char::from_u32(value).ok_or_else(|| {
                 deku_error!(DekuError::Parse, "Input is not valid UTF-32")
             })
         })
@@ -258,14 +262,14 @@ fn read_string<'a, R, T>(
     null_requirement: &NullRequirement,
     limit: Limit<T, fn(&T) -> bool>,
     endian: Endian,
-    convert: fn(&[T]) -> Result<String, DekuError>,
+    convert: fn(Vec<T>) -> Result<String, DekuError>,
 ) -> Result<StringDeku, DekuError>
 where
     R: no_std_io::Read + no_std_io::Seek,
     T: Default + Clone + PartialEq + DekuReader<'a, Endian>,
 {
     let zero = T::default();
-    let buf = <Vec<T>>::from_reader_with_ctx(reader, (limit, endian))?;
+    let mut buf = <Vec<T>>::from_reader_with_ctx(reader, (limit, endian))?;
 
     let first_null = buf.iter().position(|x| *x == zero).unwrap_or(buf.len());
 
@@ -288,8 +292,10 @@ where
             }
         }
     }
+    buf.truncate(first_null);
+    buf.shrink_to_fit();
     #[allow(clippy::indexing_slicing, reason = "Checked indexing")]
-    convert(&buf[..first_null]).map(Into::into)
+    convert(buf).map(Into::into)
 }
 
 /// Common implementation to write Vec<T> where T is u8, u16 or u32.

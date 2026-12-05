@@ -5,7 +5,7 @@ use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 impl<T> Serialize for VecDeku<T>
 where
-    T: Sized + Clone + Serialize,
+    T: Sized + Serialize,
 {
     #[inline]
     fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
@@ -18,7 +18,7 @@ where
 
 impl<'de, T> Deserialize<'de> for VecDeku<T>
 where
-    T: Sized + Clone + PartialEq + PartialOrd + Deserialize<'de>,
+    T: Sized + PartialEq + PartialOrd + Deserialize<'de>,
 {
     #[inline]
     fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
