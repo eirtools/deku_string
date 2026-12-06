@@ -17,14 +17,17 @@ env:
   RUST_BACKTRACE: 1
   CARGO_NET_RETRY: 10
   BINSTALL_DISABLE_TELEMETRY: true
+  PUBLISH_PACKAGE_NAME: deku_string
 
 jobs:
-  build:
+  build-release:
     permissions:
       contents: read
     if: ${{ github.ref == 'refs/heads/main' }}
     name: Build and test
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.publish_version }}
     steps:
     - name: Rust version
       run: |
@@ -33,6 +36,8 @@ jobs:
 
     - name: Checkout repo
       uses: actions/checkout@v7
+      with:
+        persist-credentials: false
 
     - name: Cache Cargo
       uses: ./.github/actions/cache
@@ -44,32 +49,82 @@ jobs:
 
     - name: Run tests
       run: |
-        cargo nextest run --tests --lib -P ci
+        cargo nextest run --tests --lib -P CI
 
-  publish-github:
+    - name: verify publish
+      run: |
+        cargo publish --dry-run --package "$PUBLISH_PACKAGE_NAME"
+
+    - name: Version
+      id: version
+      run: |
+        publish_version=$(cargo metadata --format-version 1 --no-deps | \
+            jq -er --arg name "$PUBLISH_PACKAGE_NAME" \
+            ' .packages[]
+                | select(.name == $name)
+                | .version
+            '
+        )
+        if [[ $? -ne 0  ]]; then
+            echo "No such package: $PUBLISH_PACKAGE_NAME" >&2;
+            exit 1
+        fi
+        echo "PUBLISH_VERSION=$publish_version" >> $GITHUB_OUTPUT
+        echo "Preparing release for version $publish_version"
+
+  publish-github-draft:
     permissions:
       contents: write
     runs-on: ubuntu-latest
-    needs: build
+    needs: build-release
+    environment: release
     steps:
     - name: Checkout repo
       uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+
     - name: Publish github
       run: |
-        package_version=$(cargo metadata --format-version 1 --no-deps| jq -r '.packages[] | select(.name=="deku_string") .version')
-        gh release create "v${package_version}" --fail-on-no-commits --generate-notes --latest
+        gh release create --draft "v$PUBLISH_VERSION" --fail-on-no-commits --generate-notes
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        PUBLISH_VERSION: ${{ needs.build-release.outputs.version }}
 
   publish-cargo:
     runs-on: ubuntu-latest
-    needs: publish-github
+    needs: publish-github-draft
+    environment: release
     permissions:
       contents: read
+      id-token: write # Required for trusted publishing OIDC
     steps:
     - name: Checkout repo
       uses: actions/checkout@v7
-    - name: Package
-      run: cargo publish --no-verify --package deku_string
+      with:
+        persist-credentials: false
+    - uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+      id: auth
+    - name: Publishing
+      run: cargo publish --no-verify --package "$PUBLISH_PACKAGE_NAME"
       env:
-        CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+
+  # Create Github Release
+  publish-github-release:
+    runs-on: ubuntu-latest
+    needs: [publish-cargo, build-release]
+    environment: release
+    permissions:
+      contents: write  # publish GitHub release
+    steps:
+    - name: Checkout repo
+      uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - name: Finalise Github release
+      run: |
+        gh release edit "v$PUBLISH_VERSION" --draft=false  --latest
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        PUBLISH_VERSION: ${{ needs.build-release.outputs.version }}
