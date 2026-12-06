@@ -2,4 +2,4 @@
 cargo-nextest = "0.9.152"
 fd-find = { version = "10.5.2", "versioning" = "cargo" }
 cargo-mutants = "27.1.0"
-cargo-llvm-cov = "0.9.3"
+cargo-llvm-cov = "0.9.4"
