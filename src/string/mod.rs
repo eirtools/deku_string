@@ -28,11 +28,11 @@ mod std_impl;
 ///     ascii_like: StringDeku,
 /// }
 /// ```
-#[derive(Clone, Default, PartialEq, PartialOrd, Eq, Ord)]
+#[derive(Clone, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct StringDeku(String);
 
 /// Supported string binary layouts.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum StringLayout {
     /// Fixed length string.
@@ -66,7 +66,7 @@ impl StringLayout {
 }
 
 /// String encoding to use.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum Encoding {
     /// UTF-8 encoded string.

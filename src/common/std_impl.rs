@@ -25,7 +25,6 @@ macro_rules! std_shim_implementation {
             use crate::{InternalValue as _, $local_type};
             use core::cmp::Ordering;
             use core::fmt::{Debug, Display, Formatter, Result as FmtResult};
-            use core::hash::{Hash, Hasher};
             use core::ops::Deref;
 
             impl Deref for $local_type {
@@ -62,16 +61,6 @@ macro_rules! std_shim_implementation {
                 #[inline]
                 fn from(local: $local_type) -> Self {
                     local.internal_move()
-                }
-            }
-
-            impl Hash for $local_type {
-                #[inline]
-                fn hash<H>(&self, state: &mut H)
-                where
-                    H: Hasher,
-                {
-                    self.internal_ref().hash(state);
                 }
             }
 
@@ -168,28 +157,6 @@ macro_rules! std_shim_implementation {
 
                     assert_ne!(local, input_other);
                     assert_ne!(input_other, local);
-                }
-
-                #[rstest]
-                fn hash() {
-                    extern crate std;
-
-                    use core::hash::{Hash, Hasher as _};
-                    use std::collections::hash_map::DefaultHasher;
-
-                    fn calculate_hash<T>(value: &T) -> u64
-                    where
-                        T: Hash + ?Sized,
-                    {
-                        let mut hasher = DefaultHasher::new();
-                        value.hash(&mut hasher);
-                        hasher.finish()
-                    }
-
-                    let input: $internal_type = $test_input;
-                    let local: $local_type = input.clone().into();
-
-                    assert_eq!(calculate_hash(&input), calculate_hash(&local));
                 }
 
                 #[rstest]

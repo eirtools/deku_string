@@ -30,7 +30,7 @@ use crate::Size;
 ///     vec_of_strings: VecDeku<StringDeku>,
 /// }
 /// ```
-#[derive(Clone, Default, Eq, Ord, PartialEq, PartialOrd)]
+#[derive(Clone, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct VecDeku<T>(Vec<T>)
 where
     T: Sized;

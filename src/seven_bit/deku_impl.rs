@@ -84,7 +84,7 @@ macro_rules! int7bit_deku_shim_implementation {
                     W: no_std_io::Write + no_std_io::Seek,
                 {
                     let mut buf = [0];
-                    let mut value = self.internal_ref().clone();
+                    let mut value = *self.internal_ref();
 
                     while value > 0x7f {
                         buf[0] = 0x80 + (value & 0x7f) as u8;
