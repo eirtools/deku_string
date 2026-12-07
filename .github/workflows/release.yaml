@@ -49,7 +49,7 @@ jobs:
 
     - name: Run tests
       run: |
-        cargo nextest run --tests --lib -P CI
+        cargo nextest run --tests --lib -P ci
 
     - name: verify publish
       run: |
