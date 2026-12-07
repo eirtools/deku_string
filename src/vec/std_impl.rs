@@ -1,7 +1,6 @@
 //! Standard library implementations for [`crate::VecDeku`].
 use core::cmp::Ordering;
 use core::fmt::{Debug, Formatter, Result as FmtResult};
-use core::hash::{Hash, Hasher};
 use core::ops::{Deref, DerefMut};
 
 use alloc::vec::Vec;
@@ -102,19 +101,6 @@ where
     #[inline]
     fn as_mut(&mut self) -> &mut Vec<T> {
         self.internal_mut()
-    }
-}
-
-impl<T> Hash for VecDeku<T>
-where
-    T: Sized + PartialEq + PartialOrd + Hash,
-{
-    #[inline]
-    fn hash<H>(&self, state: &mut H)
-    where
-        H: Hasher,
-    {
-        self.internal_ref().hash(state);
     }
 }
 
@@ -283,28 +269,6 @@ mod test {
 
         assert_eq!(local.as_ref(), slice);
         assert_eq!(local.as_mut(), slice);
-    }
-
-    #[rstest]
-    fn hash() {
-        extern crate std;
-
-        use core::hash::{Hash, Hasher as _};
-        use std::collections::hash_map::DefaultHasher;
-
-        fn calculate_hash<T>(value: &T) -> u64
-        where
-            T: Hash + ?Sized,
-        {
-            let mut hasher = DefaultHasher::new();
-            value.hash(&mut hasher);
-            hasher.finish()
-        }
-
-        let input: Vec<u8> = TEST_INPUT.into();
-        let local: VecDeku<u8> = input.clone().into();
-
-        assert_eq!(calculate_hash(&input), calculate_hash(&local));
     }
 
     #[rstest]

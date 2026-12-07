@@ -349,7 +349,7 @@ where
 }
 
 /// Requirement for null character presence.
-#[derive(Debug, PartialEq, PartialOrd)]
+#[derive(Debug, PartialEq, Eq, PartialOrd)]
 enum NullRequirement {
     /// Null character is required to be somewhere in a buffer.
     Required,

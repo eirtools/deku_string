@@ -40,7 +40,7 @@ pub use string::{Encoding, StringDeku, StringLayout};
 pub use vec::{VecDeku, VecLayout};
 
 /// Size encoding for length-prefixed [`StringDeku`] and [`VecDeku`].
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub enum Size {
     /// 1 byte to encode length.
